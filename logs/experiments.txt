@@ -1,0 +1,27 @@
+MFWH Toolbox: experiment log (newest at the bottom)
+Each entry: Purpose / Run / Results / Notes.
+
+=== 2026-11-04  A0: baselines of the old 1D code
+Purpose : save the outputs of the old 1D MFWH code, so the new code (step A1) can be checked against it
+          to round-off.
+Run     : baselines/makeBaselines1D.m (calls Fall2026/1D WaveHoltz Algorithm, same order as MWHF.m; the old
+          folder is not changed). 24 cases:
+          Order second/fourth x schemeOption explicit/implicit x optFilterType original/leastsquare x
+          Nf = 1,2,3 (freqArray = [5.1 10.1 15.1](1:Nf)), Nx = 128, Np1 = 1, c = 1, funcOption = 2
+          (Gaussian forcing), filterType implicit, Dirichlet on [0,1].
+          FPI: max 200 itr, tol 1e-12. GMRES: MATLAB gmres(restart 50, tol 1e-11, maxit 10).
+Saved   : baselines/1D/<Order>_<scheme>_<filter>_Nf<Nf>_Nx128_Np1.mat (464 KB in all). Each has
+          x, dx, dt, nStep, tFinal(s), correctedfreqArray, a0/s0/c0, sigma, coefBetaFunc, dlam, rate,
+          UHelmholtz, FPI (V, itr, itr_err, err, time), GM (V, flag, relres, iter, resvec, err, time).
+          mu plots of the run: scratch/baselineRun/img (not in git).
+Results : GMRES converges in all 24 (flag 0), 9-20 iterations, max rel. error vs Helmholtz 3e-13 to 1.1e-9
+          (largest: fourth explicit original Nf2, 1.07e-9).
+          Rate (max |mu_j|):
+            Nf = 1          : 0.67-0.80, FPI converges in 63-108 itr.
+            Nf = 2, 3 LS    : 0.90-0.98, FPI not converged at 200 itr (error 1e-9 to 1.4e-2).
+            Nf = 2 original : 0.9996 explicit, 1.089 implicit; Nf = 3 original: 1.25 explicit, 1.41 implicit.
+                              FPI diverges when rate > 1 (error up to 1e+28); GMRES still converges.
+          Implicit nStep = 10*Nf (10 steps per period of the smallest period); explicit nStep 176 (2nd),
+          2243 (4th).
+Notes   : FPI divergence for the original filter (Nf >= 2) is the old code's behaviour, kept in the
+          baseline as is. The regression tests in A1 compare V, UHelmholtz, rate, dlam, iterations.
